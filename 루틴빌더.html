@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일단 해보자! 루틴 탐색기</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Pretendard', sans-serif; background-color: #f3f4f6; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .highlight-text { background: linear-gradient(120deg, #dbeafe 0%, #bfdbfe 100%); background-repeat: no-repeat; background-size: 100% 40%; background-position: 0 80%; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const STRENGTHS = [
+            { id: 'active', word: 'Active', mean: '활동적인', hobby: 'playing sports', hobbyKor: '운동하기', icon: '🏃‍♂️' },
+            { id: 'diligent', word: 'Diligent', mean: '성실한', hobby: 'learning new things', hobbyKor: '새로운 것 배우기', icon: '📝' },
+            { id: 'positive', word: 'Positive', mean: '긍정적인', hobby: 'laughing with friends', hobbyKor: '친구들과 웃기', icon: '😁' },
+            { id: 'creative', word: 'Creative', mean: '창의적인', hobby: 'making things', hobbyKor: '무언가 만들기', icon: '🎨' },
+            { id: 'calm', word: 'Calm', mean: '차분한', hobby: 'staying quiet', hobbyKor: '조용히 시간 보내기', icon: '🧘‍♂️' },
+            { id: 'brave', word: 'Brave', mean: '용감한', hobby: 'trying new challenges', hobbyKor: '새로운 도전하기', icon: '🦁' },
+            { id: 'patient', word: 'Patient', mean: '인내심 있는', hobby: 'focusing on one thing', hobbyKor: '한 가지에 집중하기', icon: '⏳' },
+            { id: 'sociable', word: 'Sociable', mean: '사교적인', hobby: 'hanging out with people', hobbyKor: '사람들과 어울리기', icon: '🤝' },
+            { id: 'curious', word: 'Curious', mean: '호기심 많은', hobby: 'searching the internet', hobbyKor: '인터넷 검색하기', icon: '🔍' },
+            { id: 'humorous', word: 'Humorous', mean: '유머러스한', hobby: 'telling jokes', hobbyKor: '농담하기', icon: '😂' },
+            { id: 'energetic', word: 'Energetic', mean: '에너지가 넘치는', hobby: 'moving my body', hobbyKor: '몸 움직이기', icon: '⚡' },
+            { id: 'careful', word: 'Careful', mean: '신중한', hobby: 'organizing my room', hobbyKor: '내 방 정리하기', icon: '🧹' }
+        ];
+
+        const ROUTINES = {
+            active: [
+                { action: 'running every morning', actionKor: '매일 아침 달리기', effect: 'get healthy', effectKor: '건강해지다' },
+                { action: 'doing 10 push-ups', actionKor: '팔굽혀펴기 10개 하기', effect: 'build strong muscles', effectKor: '튼튼한 근육을 만들다' },
+                { action: 'stretching my body', actionKor: '전신 스트레칭하기', effect: 'get flexible', effectKor: '유연해지다' }
+            ],
+            diligent: [
+                { action: 'memorizing 3 English words', actionKor: '영어 단어 3개 외우기', effect: 'improve my English', effectKor: '영어 실력이 늘다' },
+                { action: 'writing a short diary', actionKor: '짧은 일기 쓰기', effect: 'understand myself better', effectKor: '나 자신을 더 잘 이해하다' },
+                { action: 'reviewing what I learned', actionKor: '배운 것 복습하기', effect: 'get good grades', effectKor: '좋은 성적을 받다' }
+            ],
+            positive: [
+                { action: 'smiling in the mirror', actionKor: '거울 보고 웃기', effect: 'feel happy', effectKor: '행복해지다' },
+                { action: 'saying thank you to my family', actionKor: '가족에게 고맙다고 말하기', effect: 'make a good mood', effectKor: '좋은 분위기를 만들다' },
+                { action: 'writing 3 thankful things', actionKor: '감사한 일 3가지 쓰기', effect: 'feel grateful', effectKor: '감사함을 느끼다' }
+            ],
+            creative: [
+                { action: 'taking one photo a day', actionKor: '하루에 사진 한 장 찍기', effect: 'remember my daily life', effectKor: '나의 일상을 기억하다' },
+                { action: 'drawing a small picture', actionKor: '작은 그림 그리기', effect: 'express my feelings', effectKor: '내 감정을 표현하다' },
+                { action: 'writing a short poem', actionKor: '짧은 시 한 편 쓰기', effect: 'express my thoughts', effectKor: '내 생각을 표현하다' }
+            ],
+            calm: [
+                { action: 'drinking a glass of water', actionKor: '물 한 잔 마시기', effect: 'wake up my body', effectKor: '몸을 깨우다' },
+                { action: 'reading a book for 10 minutes', actionKor: '10분 동안 책 읽기', effect: 'clear my mind', effectKor: '마음을 맑게 하다' },
+                { action: 'meditating for 5 minutes', actionKor: '5분 동안 명상하기', effect: 'relax my mind', effectKor: '마음을 편안하게 하다' }
+            ],
+            brave: [
+                { action: 'talking to a new friend', actionKor: '새 친구에게 말 걸기', effect: 'make more friends', effectKor: '친구를 더 많이 만들다' },
+                { action: 'asking a question in class', actionKor: '수업 시간에 질문하기', effect: 'learn confidently', effectKor: '자신감 있게 배우다' },
+                { action: 'trying a new food', actionKor: '새로운 음식 시도하기', effect: 'experience new things', effectKor: '새로운 것을 경험하다' }
+            ],
+            patient: [
+                { action: 'stretching for 10 minutes', actionKor: '10분 동안 스트레칭하기', effect: 'relax my body', effectKor: '몸의 긴장을 풀다' },
+                { action: 'cleaning my desk', actionKor: '책상 정리하기', effect: 'focus better', effectKor: '더 잘 집중하다' },
+                { action: 'practicing handwriting', actionKor: '글씨 연습하기', effect: 'improve focus', effectKor: '집중력을 기르다' }
+            ],
+            sociable: [
+                { action: 'complimenting a friend', actionKor: '친구 칭찬하기', effect: 'build good relationships', effectKor: '좋은 관계를 맺다' },
+                { action: 'helping my classmates', actionKor: '반 친구들 돕기', effect: 'feel proud of myself', effectKor: '스스로가 자랑스럽게 느껴지다' },
+                { action: 'calling a friend', actionKor: '친구에게 전화하기', effect: 'make them happy', effectKor: '그들을 기쁘게 하다' }
+            ],
+            curious: [
+                { action: 'reading a news article', actionKor: '뉴스 기사 하나 읽기', effect: 'know the world better', effectKor: '세상을 더 잘 알게 되다' },
+                { action: 'watching a documentary', actionKor: '다큐멘터리 영상 보기', effect: 'learn new facts', effectKor: '새로운 사실을 배우다' },
+                { action: 'searching for a new fact', actionKor: '새로운 지식 검색하기', effect: 'get smarter', effectKor: '더 똑똑해지다' }
+            ],
+            humorous: [
+                { action: 'reading a funny comic', actionKor: '웃긴 만화 보기', effect: 'relieve my stress', effectKor: '스트레스를 풀다' },
+                { action: 'sharing a funny story', actionKor: '재미있는 이야기 공유하기', effect: 'make my friends laugh', effectKor: '친구들을 웃게 하다' },
+                { action: 'watching a comedy clip', actionKor: '코미디 영상 보기', effect: 'laugh out loud', effectKor: '크게 웃다' }
+            ],
+            energetic: [
+                { action: 'listening to upbeat music', actionKor: '신나는 음악 듣기', effect: 'get full energy', effectKor: '에너지를 가득 얻다' },
+                { action: 'walking to school fast', actionKor: '학교까지 빠르게 걷기', effect: 'start a fresh day', effectKor: '상쾌한 하루를 시작하다' },
+                { action: 'jumping rope', actionKor: '줄넘기 하기', effect: 'get more power', effectKor: '체력을 기르다' }
+            ],
+            careful: [
+                { action: 'checking my bag at night', actionKor: '밤에 가방 미리 싸기', effect: 'save time in the morning', effectKor: '아침 시간을 절약하다' },
+                { action: 'writing a to-do list', actionKor: '할 일 목록 적기', effect: 'organize my day', effectKor: '나의 하루를 정리하다' },
+                { action: 'organizing my files', actionKor: '내 파일 정리하기', effect: 'find things easily', effectKor: '물건을 쉽게 찾다' }
+            ]
+        };
+
+        function App() {
+            const [selectedStrength, setSelectedStrength] = React.useState(null);
+            const [selectedRoutine, setSelectedRoutine] = React.useState(null);
+
+            const handleStrengthSelect = (strength) => {
+                setSelectedStrength(strength);
+                setSelectedRoutine(null); 
+            };
+
+            const handleRoutineSelect = (routine) => {
+                setSelectedRoutine(routine);
+            };
+
+            return (
+                <div className="min-h-screen p-4 md:p-8 flex flex-col items-center">
+                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-xl overflow-hidden">
+                        
+                        {/* Header */}
+                        <div className="bg-blue-600 p-6 text-white text-center">
+                            <h1 className="text-3xl font-bold mb-2">🔥 일단 해보자! 루틴 탐색기</h1>
+                            <p className="text-blue-100 font-medium">나의 강점을 찾고, 1주일 동안 실천할 나만의 루틴을 결정해보자!</p>
+                        </div>
+
+                        <div className="p-6 md:p-8 space-y-10">
+                            
+                            {/* STEP 1: Select Strength */}
+                            <section>
+                                <div className="flex items-center space-x-3 mb-6">
+                                    <span className="bg-blue-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center shadow">1</span>
+                                    <h2 className="text-2xl font-bold text-gray-800">나는 어떤 사람일까? <span className="text-lg font-normal text-gray-500">(12개 중 1개 선택)</span></h2>
+                                </div>
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    {STRENGTHS.map(s => (
+                                        <button 
+                                            key={s.id}
+                                            onClick={() => handleStrengthSelect(s)}
+                                            className={`p-4 rounded-xl border-2 transition-all duration-200 flex flex-col items-center justify-center space-y-2 hover:shadow-md
+                                                ${selectedStrength?.id === s.id 
+                                                    ? 'border-blue-500 bg-blue-50 transform scale-105 shadow-md' 
+                                                    : 'border-gray-200 bg-white hover:border-blue-300'}`}
+                                        >
+                                            <span className="text-4xl mb-1">{s.icon}</span>
+                                            <span className="font-bold text-lg text-gray-800">{s.word}</span>
+                                            <span className="text-sm font-medium text-gray-500">{s.mean}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                            </section>
+
+                            {/* STEP 2: Select Routine */}
+                            {selectedStrength && (
+                                <section className="fade-in pt-6 border-t-2 border-dashed border-gray-200">
+                                    <div className="flex items-center space-x-3 mb-6">
+                                        <span className="bg-blue-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center shadow">2</span>
+                                        <h2 className="text-2xl font-bold text-gray-800">나에게 맞는 루틴 고르기 <span className="text-lg font-normal text-gray-500">(아래에서 1개 선택)</span></h2>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        {ROUTINES[selectedStrength.id].map((r, idx) => (
+                                            <button 
+                                                key={idx}
+                                                onClick={() => handleRoutineSelect(r)}
+                                                className={`p-4 rounded-xl border-2 transition-all duration-200 text-left hover:shadow-md
+                                                    ${selectedRoutine?.action === r.action 
+                                                        ? 'border-green-500 bg-green-50 transform scale-105 shadow-md' 
+                                                        : 'border-gray-200 bg-white hover:border-green-300'}`}
+                                            >
+                                                <div className="flex items-center space-x-2 mb-2">
+                                                    <span className="text-xl">✅</span>
+                                                    <span className="font-bold text-lg text-gray-800 leading-tight">{r.action}</span>
+                                                </div>
+                                                <div className="ml-7">
+                                                    <span className="text-sm font-medium text-gray-600 block mb-2">{r.actionKor}</span>
+                                                    <div className="bg-white/70 p-2 rounded text-xs text-green-700 font-bold">
+                                                        💡 효과: {r.effectKor}
+                                                    </div>
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
+                            {/* Result Summary (Materials) */}
+                            {selectedRoutine && selectedStrength && (
+                                <section className="fade-in pt-6 border-t-2 border-dashed border-gray-200">
+                                    <div className="bg-blue-50 p-6 md:p-8 rounded-2xl border border-blue-200">
+                                        <div className="text-center mb-6">
+                                            <h2 className="text-2xl font-bold text-blue-900 mb-2">🎒 대본 작성 재료 수집 완료!</h2>
+                                            <p className="text-blue-700">다음 시간에 나눠줄 활동지에 이 재료들을 활용해서 나만의 영작을 해볼 거예요.</p>
+                                        </div>
+
+                                        <div className="bg-white p-6 rounded-xl shadow-sm space-y-4">
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between border-b pb-4">
+                                                <span className="text-gray-500 font-bold mb-1 md:mb-0">내 취미/성향:</span>
+                                                <div className="text-lg">
+                                                    <span className="font-bold text-gray-900">{selectedStrength.hobby}</span>
+                                                    <span className="text-gray-500 text-sm ml-2">({selectedStrength.hobbyKor})</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between border-b pb-4">
+                                                <span className="text-gray-500 font-bold mb-1 md:mb-0">도전할 루틴:</span>
+                                                <div className="text-lg">
+                                                    <span className="font-bold text-green-600">{selectedRoutine.action}</span>
+                                                    <span className="text-gray-500 text-sm ml-2">({selectedRoutine.actionKor})</span>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between">
+                                                <span className="text-gray-500 font-bold mb-1 md:mb-0">루틴의 효과:</span>
+                                                <div className="text-lg">
+                                                    <span className="font-bold text-purple-600">{selectedRoutine.effect}</span>
+                                                    <span className="text-gray-500 text-sm ml-2">({selectedRoutine.effectKor})</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-6 text-center">
+                                            <p className="text-sm font-bold text-blue-800 bg-blue-100 py-2 px-4 rounded-full inline-block">
+                                                📝 활동지를 미리 준비해주세요!
+                                            </p>
+                                        </div>
+                                    </div>
+                                </section>
+                            )}
+
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
